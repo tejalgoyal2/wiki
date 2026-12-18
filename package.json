@@ -10,7 +10,7 @@
     "deploy": "sh scripts/deploy.sh"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.23.4"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
