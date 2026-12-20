@@ -36,4 +36,54 @@ triple is far too slow at that size. ([on LeetCode](https://leetcode.com/problem
 
 ## Solution
 
-Arrives on the next lesson day.
+> [!success]- Open only after you have thought about it
+> **Key idea:** fixing the first number turns the problem into [[two-sum-ii|Two Sum II]] on the sorted numbers to its
+> right, with the target set to minus the first number. Sorting also puts equal values next to each other, so
+> duplicates are easy to skip.
+>
+> **Pattern:** [[two-pointers|two pointers]], inside an outer loop.
+>
+> **Why brute force is too slow:** trying every triple is O(n³). For 3,000 numbers that is about 4.5 billion triples.
+> Sorting plus one two-pointer sweep per first number is O(n²), about 9 million steps.
+>
+> **Steps:**
+>
+> 1. Sort the list.
+> 2. For each position `i`, skip it if its value equals the previous one. Stop when `nums[i]` is above 0, because
+>    three positive numbers cannot sum to zero.
+> 3. Set `left = i + 1` and `right = n - 1`. If the sum is below zero, move `left` up. If above, move `right` down.
+> 4. On a hit, record the group, move `left` up, and keep moving it while the value repeats.
+>
+> ```py run
+> def three_sum(nums):
+>     nums = sorted(nums)
+>     out = []
+>     for i in range(len(nums) - 2):
+>         if i > 0 and nums[i] == nums[i - 1]:
+>             continue
+>         if nums[i] > 0:
+>             break
+>         left, right = i + 1, len(nums) - 1
+>         while left < right:
+>             total = nums[i] + nums[left] + nums[right]
+>             if total < 0:
+>                 left += 1
+>             elif total > 0:
+>                 right -= 1
+>             else:
+>                 out.append([nums[i], nums[left], nums[right]])
+>                 left += 1
+>                 while left < right and nums[left] == nums[left - 1]:
+>                     left += 1
+>     return out
+>
+> print(three_sum([-1, 0, 1, 2, -1, -4]))   # [[-1, -1, 2], [-1, 0, 1]]
+> print(three_sum([0, 1, 1]))               # []
+> print(three_sum([0, 0, 0]))               # [[0, 0, 0]]
+> print(three_sum([-2, 0, 1, 1, 2]))        # [[-2, 0, 2], [-2, 1, 1]]
+> ```
+>
+> **Time:** O(n²): sorting is O(n log n), then n sweeps of O(n). **Space:** O(1) beyond the output (and the sorted copy).
+>
+> **Where else it shows up:** 4Sum (one more outer loop, O(n³)), 3Sum Closest, and any "find k numbers that add up
+> to a target" question. Container With Most Water, today's puzzle, uses the same two ends moving inward.
